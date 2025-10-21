@@ -3,7 +3,7 @@ import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView } from 'rea
 
 export default function CampDetailsScreen() {
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
 
       <Image source={require('./img/Nami.jpg')} style={styles.topImage} />
 
@@ -44,22 +44,24 @@ export default function CampDetailsScreen() {
         </TouchableOpacity>
 
       </View>
-    </ScrollView>
+
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 2,
     backgroundColor: '#fff',
   },
 
   topImage: {
     width: '100%',
-    height: 500,
+    flex: 1,
   },
 
   card: {
+    flex: 1,
     backgroundColor: '#f3e0e0ff',
     padding: 20,
     borderTopLeftRadius: 20,
