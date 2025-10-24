@@ -1,26 +1,43 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import SuccessModal from './src/component/Modal';
-import Button from './src/component/Button';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import SuccessModal from './src/components/commonModal';
+import Button from './src/components/commonButton';
+import Register from './src/components/register';
+import FlatListScreen from './src/components/flatlist';
 
-export default function App() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+const Stack = createNativeStackNavigator();
+
+function Login({ navigation, route }) {
+    const { userData } = route.params || {};
+    const [email, setEmail] = useState(userData?.email || '');
+    const [password, setPassword] = useState(userData?.password || '');
     const [modalVisible, setModalVisible] = useState(false);
 
+    const [activeTab, setActiveTab] = useState('Login');
+
     const handleLogin = () => {
-        if (!email && !password) {
-            Alert.alert("Error", "Please enter email and password.");
-        } else if (email && password) {
-            setModalVisible(true);
-        } else if (!email && password) {
-            Alert.alert("Error", "Please enter your email.");
-        } else if (email && !password) {
-            Alert.alert("Error", "Please enter your password.");
+        if (email && password) {
+            if (email === userData.email && password === userData.password) {
+                setModalVisible(true);
+            } else if (email !== userData.email) {
+                Alert.alert("Error", "Email not registered.");
+            } else if (password !== userData.password) {
+                Alert.alert("Error", "Incorrect password.");
+            } else if (!email && !password) {
+                Alert.alert("Error", "Please enter email and password.");
+            }
         }
     };
 
+    const handleOk = () => {
+        setModalVisible(false);
+        navigation.navigate("FlatList");
+    };
+
     return (
+
         <View style={styles.container}>
             <Text style={styles.title}>Login</Text>
 
@@ -31,10 +48,14 @@ export default function App() {
 
             <View style={styles.tabBox}>
                 <TouchableOpacity>
-                    <Text style={styles.tab}>Login</Text>
+                    <Text style={[styles.tab, activeTab === 'Login' && styles.activeTab]}>
+                        Login
+                    </Text>
                 </TouchableOpacity>
-                <TouchableOpacity>
-                    <Text style={styles.tab}>Register</Text>
+                <TouchableOpacity onPress={() => { navigation.navigate("Register", { activeTab: 'Register' }); }}>
+                    <Text>
+                        Register
+                    </Text>
                 </TouchableOpacity>
             </View>
 
@@ -57,11 +78,23 @@ export default function App() {
                 <Text style={styles.forgotText}>Forget password</Text>
             </TouchableOpacity>
 
-            <Button onPress={handleLogin} />
+            <Button title="Login" onPress={handleLogin} />
 
-            <SuccessModal visible={modalVisible} onClose={() => setModalVisible(false)} />
+            <SuccessModal message="Login Successful!" visible={modalVisible} onClose={handleOk} />
         </View>
     );
+}
+
+export default function App() {
+    return (
+        <NavigationContainer>
+            <Stack.Navigator>
+                <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
+                <Stack.Screen name="Register" component={Register} options={{ headerShown: false }} />
+                <Stack.Screen name="FlatList" component={FlatListScreen} options={{ headerShown: false }} />
+            </Stack.Navigator>
+        </NavigationContainer>
+    )
 }
 
 const styles = StyleSheet.create({
@@ -106,5 +139,9 @@ const styles = StyleSheet.create({
         alignSelf: 'flex-end',
         color: '#007bff',
         marginVertical: 8,
+    },
+    activeTab: {
+        color: '#007bff',
+        fontWeight: '500',
     },
 });
